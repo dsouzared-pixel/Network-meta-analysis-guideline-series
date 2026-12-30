@@ -1,0 +1,100 @@
+VERSION 9.0
+
+POSITION . . 400 230
+INCLUDE _std_medium
+INCLUDE _ht300
+DEFINE _dlgwd 450
+
+RESET res1, label("Reset")
+OK ok1 ,label ("OK")
+SUBMIT submit1 ,label ("Submit")
+CANCEL cancel1, label ("Cancel")
+COPY copy1, label("Copy")
+HELP hlp1, view("help netleague")
+
+DIALOG main, label("Network Graphs - League Table v1.2") tabtitle("Main")
+
+BEGIN
+
+	GROUPBOX inp_opt 5 10 390 60, label("Type of Input:")
+	
+	RADIO mvmeta_inp 10 30 200 ., label("Summary effects and SE derived after") first onclickon(script mvmeta_on) onclickoff(script mvmeta_off)
+	TEXT mvmeta2_inp 25 45 180 ., label("running the mvmeta command")
+	RADIO matrix_inp 220 30 180 ., label("Summary effects and SE stored") last onclickon(script matrix_on) onclickoff(script matrix_off)
+	TEXT matrix2_inp 235 45 150 ., label("as variables in a dataset")
+
+	GROUPBOX inp_var 5 75 390 70, label("Input Variables:")
+	
+	TEXT eff_var 10 90 180 ., label("Variables specifying effect and SE:")
+	VARLIST varl_eff 10 _ss 180 ., label("Effect, SE")
+	
+	TEXT trt_var 210 90 180 ., label("Variables specifying the treatments:")
+	VARLIST varl_t1_t2 210 _ss 180 ., label("Treatments: T1, T2")
+	
+	CHECKBOX lab_trt 10 150 100 ., label("Treatment Labels:") onclickon(main.name_trt.enable) onclickoff(main.name_trt.disable) 
+	EDIT name_trt 120 @ 275 ., label("treatment labels") option("labels")	
+	
+	CHECKBOX sort_trt 10 175 100 ., label("Treatment Order:") onclickon(main.order_trt.enable) onclickoff(main.order_trt.disable) 
+	EDIT order_trt 120 @ 275 ., label("treatment order") option("order")	
+	
+	CHECKBOX eform_opt 10 200 190 ., label("eform")	
+	CHECKBOX nokeep_opt 60 @ 190 ., label("No Keep")
+	
+	CHECKBOX exp_tab 125 @ 100 ., label("Export to:") onclickon(main.exp_file.enable) onclickoff(main.exp_file.disable) 
+	EDIT exp_file 190 @ 205 ., label("export") option("export")	
+
+END
+
+SCRIPT matrix_on
+BEGIN
+	main.eff_var.enable
+	main.varl_eff.enable
+	main.trt_var.enable
+	main.varl_t1_t2.enable	
+END
+
+SCRIPT matrix_off
+BEGIN
+	main.eff_var.disable
+	main.varl_eff.disable
+	main.trt_var.disable
+	main.varl_t1_t2.disable	
+END
+
+
+PROGRAM command
+BEGIN
+
+	put "netleague "
+	if main.matrix_inp{
+		varlist main.varl_eff
+		put " "
+		varlist main.varl_t1_t2
+	}
+	put ","
+	if main.matrix_inp{
+		put " nomvmeta"
+	}	
+	if main.lab_trt{
+		put " lab("
+		put main.name_trt
+		put ")"
+	}
+	if main.sort_trt{
+		put " sort("
+		put main.order_trt
+		put ")"
+	}	
+	if main.eform_opt{
+		put " eform"
+	}
+	if main.nokeep_opt{
+		put " nokeep"
+	}	
+	if main.exp_tab{
+		put " exp("
+		put main.exp_file
+		put ")"
+	}
+
+END

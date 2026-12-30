@@ -1,0 +1,255 @@
+VERSION 9.0
+
+POSITION . . 420 300
+INCLUDE _std_medium
+INCLUDE _ht300
+DEFINE _dlgwd 450
+
+RESET res1, label("Reset")
+OK ok1 ,label ("OK")
+SUBMIT submit1 ,label ("Submit")
+CANCEL cancel1, label ("Cancel")
+COPY copy1, label("Copy")
+HELP hlp1, view("help netweight")
+
+DIALOG main, label("Network Graphs - Contribution Plot v1.2") tabtitle("Main")
+
+BEGIN
+
+	TEXT eff_var 10 5 170 ., label("Variables specifying effect and SE:")
+	VARLIST varl_eff @ _ss @ ., label("Effect, SE")
+	
+	TEXT trt_var 10 _ss 170 ., label("Variables specifying the treatments:")
+	VARLIST varl_t1_t2 @ _ss @ ., label("Treatments: T1, T2")
+	
+	GROUPBOX het_opt 190 10 225 65, label("Heterogeneity Options:")	
+
+	CHECKBOX het_ass 195 30 315 ., label("Heterogeneity Assumption:") onclickon(script het_opt_on) onclickoff(script het_opt_off)
+	RADIO random_het 195 50 50 ., label("random") first
+	RADIO fixed_het 255 @ 60 ., label("fixed") middle
+	RADIO network_het 300 @ 60 ., label("network") last onclickon(script net_het_on) onclickoff(script net_het_off) 
+	TEXT net_est 360 30 50 ., label("Value:")
+	EDIT net_val 360 50 50 ., label("heterogeneity value")
+	
+	GROUPBOX gb_colors 10 200 405 95, label("Bar Graph Options:")	
+	
+	CHECKBOX bar_graph 15 220 100 ., label("Bar graph:") onclickon(script bar_col_on) onclickoff(script bar_col_off)
+	TEXT by_col_bar 90 @ 100 ., label("by")
+	VARNAME var_col_bar 110 @ 100 ., label("var bar color")
+	
+	TEXT pool_meth 215 @ 80 ., label("Pool Method")
+	COMBOBOX by_method 215 _ss 80 ., label("pool method") contents(methods_b) dropdown
+	
+	TEXT weight_col 305 220 100 ., label ("Weight for Color:")
+	VARNAME var_weight_col @ _ss 100 .,label ("var weight color")	
+	
+	CHECKBOX by_level 15 265 95 ., label("Levels:") onclickon(main.num_lev.enable) onclickoff(main.num_lev.disable)
+	EDIT num_lev 70 @ 35 ., label("num by level") option("bylevels")
+	
+	CHECKBOX by_col 110 @ 95 ., label("Colors for bars:") onclickon(main.name_col_by.enable) onclickoff(main.name_col_by.disable)
+	EDIT name_col_by 200 @ 100 ., label("name by color") option("bycolors")	
+	
+	CHECKBOX by_order 310 @ 95 ., label("Order") 
+	
+	CHECKBOX notab_opt 195 75 100 ., label("No table")
+	
+	CHECKBOX noy_opt 100 95 100 ., label("No Y matrix")	
+	
+	CHECKBOX nov_opt 180 95 100 ., label("No V matrix")	
+	
+	CHECKBOX nox_opt 260 95 100 ., label("No X matrix")	
+	
+	CHECKBOX noh_opt 340 95 100 ., label("No H matrix")	
+	
+	GROUPBOX plot_opt 10 110 405 85, label("Graph Options:")
+	
+	CHECKBOX nopl_opt 15 130 50 ., label("No plot")
+	CHECKBOX noval_opt @ _ss 70 ., label("No values")
+	CHECKBOX nost_opt @ _ss 70 ., label("No studies")
+	
+	CHECKBOX sc_opt 90 130 50 ., label("Scale:") onclickon(main.sc_val.enable) onclickoff(main.sc_val.disable)
+	EDIT sc_val 140 @ 40 ., label("scale value")
+	CHECKBOX asp_opt 190 @ 80 ., label("Aspect ratio:") onclickon(main.asp_val.enable) onclickoff(main.asp_val.disable)
+	EDIT asp_val 270 @ 40 ., label("aspect value")
+	CHECKBOX col_opt 320 @ 60 ., label("Color:") onclickon(main.col_val.enable) onclickoff(main.col_val.disable)	
+	EDIT col_val 367 @ 40 ., label("color")
+	CHECKBOX title_opt 90 _ss 70 ., label("Title:") onclickon(main.tit_val.enable) onclickoff(main.tit_val.disable)	
+	EDIT tit_val 90 _ss 320 ., label("color")	
+
+END 
+
+SCRIPT het_opt_on
+BEGIN
+	main.fixed_het.enable
+	main.random_het.enable
+	main.network_het.enable
+END
+
+SCRIPT het_opt_off
+BEGIN
+	main.fixed_het.disable
+	main.random_het.disable
+	main.network_het.disable
+END
+
+SCRIPT net_het_on
+BEGIN
+	main.net_est.enable
+	main.net_val.enable
+END
+
+SCRIPT net_het_off
+BEGIN
+	main.net_est.disable
+	main.net_val.disable
+END
+
+SCRIPT bar_col_on
+BEGIN
+	main.by_col_bar.enable
+	main.var_col_bar.enable
+	main.pool_meth.enable
+	main.by_method.enable
+	main.weight_col.enable
+	main.var_weight_col.enable
+	main.by_order.enable
+END
+
+SCRIPT bar_col_off
+BEGIN
+	main.by_col_bar.disable
+	main.var_col_bar.disable
+	main.pool_meth.disable
+	main.by_method.disable
+	main.weight_col.disable
+	main.var_weight_col.disable
+	main.by_order.disable
+END
+
+SCRIPT by_col_define_on
+BEGIN 
+	main.var_col_bar.enable
+	main.by_method.enable
+	main.pool_meth.enable
+	main.by_level.enable
+	main.by_col.enable
+	main.num_lev.enable
+	main.name_col_by.enable
+	main.weight_col.enable
+	main.var_weight_col.enable
+END
+
+SCRIPT by_col_define_off
+BEGIN 
+	main.var_col_bar.disable
+	main.by_method.disable
+	main.pool_meth.disable
+	main.by_level.disable
+	main.by_col.disable	
+	main.num_lev.disable
+	main.name_col_by.disable	
+	main.weight_col.disable
+	main.var_weight_col.disable	
+END
+
+LIST methods_b
+BEGIN
+	mode
+	mean
+	wmean
+	max
+	min
+END
+
+PROGRAM command
+BEGIN
+
+	put "netweight "
+	varlist main.varl_eff
+	varlist main.varl_t1_t2
+	put ","
+	
+	if main.fixed_het{
+		put " fixed"
+	}
+	if main.random_het{
+		put " random"
+	}
+	if main.network_het{
+		put " tau2("
+		put main.net_val
+		put ")"
+	}
+	if main.notab_opt{
+		put " notab"
+	}
+	if main.nopl_opt{
+		put " noplot"
+	}
+	if main.noval_opt{
+		put " noval"
+	}
+	if main.nost_opt{
+		put " nost"
+	}
+	if main.sc_opt{
+		put " sc("
+		put main.sc_val
+		put ")"
+	}
+	if main.asp_opt{
+		put " asp("
+		put main.asp_val
+		put ")"
+	}
+	if main.col_opt{
+		put " col("
+		put main.col_val
+		put ")"
+	}
+	if main.title_opt{
+		put " title("
+		put main.tit_val
+		put ")"
+	}
+	if main.noy_opt{
+		put " noy"
+	}
+	if main.nov_opt{
+		put " nov"
+	}
+	if main.nox_opt{
+		put " nox"
+	}
+	if main.noh_opt{
+		put " noh"
+	}	
+	if main.bar_graph{
+		put " bar(by "
+		put main.var_col_bar
+		if main.by_method{
+			put " "
+			put main.by_method
+			if main.var_weight_col{
+				put " "
+				put main.var_weight_col
+			}
+		}
+		put ")"
+	}
+	if main.by_order{
+		put " order"
+	}	
+	if main.by_level{
+		put " bylev("
+		put main.num_lev
+		put ")"
+	}
+	if main.by_col{
+		put " bycol("
+		put main.name_col_by
+		put ")"
+	}	
+	
+END
+		

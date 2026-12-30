@@ -1,0 +1,268 @@
+VERSION 9.0
+
+POSITION . . 520 280
+INCLUDE _std_medium
+INCLUDE _ht300
+DEFINE _dlgwd 450
+
+RESET res1, label("Reset")
+OK ok1 ,label ("OK")
+SUBMIT submit1 ,label ("Submit")
+CANCEL cancel1, label ("Cancel")
+COPY copy1, label("Copy")
+HELP   hlp1, view("help networkplot")
+
+DIALOG main, label("Network Graphs - Network Plot v1.2") tabtitle("Main")
+
+BEGIN
+
+	TEXT trt_var 10 5 170 ., label("Variables specifying the treatments:")
+	VARLIST varl_t1_t2 @ _ss @ ., label("Treatments: T1, T2")
+	 
+	CHECKBOX lab_trt 190 5 310 ., label("Treatment Labels:") onclickon(main.name_trt.enable) onclickoff(main.name_trt.disable) 
+	EDIT name_trt @ _ss 325 ., label("treatment labels") option("labels")
+	  
+	GROUPBOX gb_weights 5 50 180 125, label("Weighting Options:")
+	 
+	CHECKBOX no_weight 10 70 115 ., label("No Weights") option("noweight")
+		
+	CHECKBOX edge_weight 10 _ss 110 ., label("Weight for Edges:") onclickon(script edge_weight_on) onclickoff(script edge_weight_off) 
+	VARNAME var_edge @ _ss 110 ., label("edge weight")
+	
+	TEXT method_sum_edge 125 90 55 ., label("Method:")
+	COMBOBOX edge_sum 125 110 55 ., label("edge sum") contents(methods_a) dropdown
+		
+	CHECKBOX node_weight 10 130 110 ., label("Weight for Nodes:") onclickon(script node_weight_on) onclickoff(script node_weight_off) 		
+	VARNAME var_node @ _ss 110 ., label("node weight")    
+	
+	TEXT method_sum_node 125 130 55 ., label("Method:")
+	COMBOBOX node_sum 125 150 55 ., label("node sum") contents(methods_a) dropdown
+	
+	GROUPBOX gb_colors 190 50 326 125, label("Coloring Options:")	
+	
+	CHECKBOX edge_color 195 _ss 100 ., label("Color for Edges:") onclickon(script edge_col_on) onclickoff(script edge_col_off)
+	RADIO single_col_edge @ _ss 100 ., label("common") first onclickon(main.name_col_edge.enable) onclickoff(main.name_col_edge.disable)
+	EDIT name_col_edge @ _ss 100 ., label("name edge color") option("edgecolor")
+	RADIO by_col_edge @ _ss 100 ., label("by") last onclickon(script by_col_define_on) onclickoff(script by_col_define_off)
+	VARNAME var_col_edge @ _ss 100 ., label("var edge color")
+	
+	TEXT pool_meth 300 130 80 ., label("Pool Method")
+	COMBOBOX by_method 300 150 80 ., label("pool method") contents(methods_b) dropdown
+	
+	TEXT weight_col 385 130 100 ., label ("Weight for Color:")
+	VARNAME var_weight_col @ _ss 100 .,label ("var weight color")
+	
+	CHECKBOX node_color 300 70 100 ., label("Color for Nodes:") onclickon(main.col_node.enable) onclickoff(main.col_node.disable) 
+	EDIT col_node @ _ss 100 ., label("node color") option("nodecolor")	
+	
+	GROUPBOX gb_by 405 50 110 83, label("By Options:")
+	
+	CHECKBOX by_level 410 _ss 95 ., label("Levels:") onclickon(main.num_lev.enable) onclickoff(main.num_lev.disable)
+	EDIT num_lev 475 @ 35 ., label("num by level") option("bylevels")
+	
+	CHECKBOX by_col 410 _ss 95 ., label("Colors of By:") onclickon(main.name_col_by.enable) onclickoff(main.name_col_by.disable)
+	EDIT name_col_by @ _ss 100 ., label("name by color") option("bycolors")
+	
+	GROUPBOX gb_other 5 180 510 95, label("Other Options:")
+	
+	CHECKBOX edge_pattern 10 200 100 ., label("Pattern for Edges:") onclickon(main.pat_edge.enable) onclickoff(main.pat_edge.disable) 
+	EDIT pat_edge @ _ss 100 ., label("edge pattern") option("edgepattern")	
+	
+	CHECKBOX edge_scale 120 200 100 ., label("Scale for Edges:") onclickon(main.sc_edge.enable) onclickoff(main.sc_edge.disable) 
+	EDIT sc_edge @ _ss 100 ., label("edge scale") option("edgescale")	
+	
+	CHECKBOX node_scale 230 200 100 ., label("Scale for Nodes:") onclickon(main.sc_node.enable) onclickoff(main.sc_node.disable) 
+	EDIT sc_node @ _ss 100 ., label("node scale") option("nodescale")	
+
+	CHECKBOX plot_reg 340 200 170 ., label("Option for Plot Region:") onclickon(main.opt_reg.enable) onclickoff(main.opt_reg.disable) 
+	EDIT opt_reg @ _ss 170 ., label("plot region") option("plotregion")	
+	
+	CHECKBOX aspect 10 245 80 ., label("Aspect ratio:") onclickon(main.asp_opt.enable) onclickoff(main.asp_opt.disable) 
+	EDIT asp_opt 90 @ 50 ., label("aspect") option("aspect")
+	
+	CHECKBOX title 150 245 170 ., label("Title:") onclickon(main.opt_tit.enable) onclickoff(main.opt_tit.disable) 
+	EDIT opt_tit 195 @ 315 ., label("title") option("title")	
+	 
+END
+
+SCRIPT edge_weight_on
+BEGIN
+	main.var_edge.enable
+	main.edge_sum.enable
+	main.method_sum_edge.enable
+END
+
+SCRIPT edge_weight_off
+BEGIN
+	main.var_edge.disable
+	main.edge_sum.disable
+	main.method_sum_edge.disable
+END
+
+SCRIPT node_weight_on
+BEGIN
+	main.var_node.enable
+	main.node_sum.enable
+	main.method_sum_node.enable
+END
+
+SCRIPT node_weight_off
+BEGIN
+	main.var_node.disable
+	main.node_sum.disable
+	main.method_sum_node.disable
+END
+
+SCRIPT edge_col_on
+BEGIN
+	main.single_col_edge.enable
+	main.by_col_edge.enable
+END
+
+SCRIPT edge_col_off
+BEGIN
+	main.single_col_edge.disable
+	main.by_col_edge.disable
+END
+
+SCRIPT by_col_define_on
+BEGIN 
+	main.var_col_edge.enable
+	main.by_method.enable
+	main.pool_meth.enable
+	main.by_level.enable
+	main.by_col.enable
+	main.num_lev.enable
+	main.name_col_by.enable
+	main.weight_col.enable
+	main.var_weight_col.enable
+END
+
+SCRIPT by_col_define_off
+BEGIN 
+	main.var_col_edge.disable
+	main.by_method.disable
+	main.pool_meth.disable
+	main.by_level.disable
+	main.by_col.disable	
+	main.num_lev.disable
+	main.name_col_by.disable	
+	main.weight_col.disable
+	main.var_weight_col.disable	
+END
+	
+LIST methods_a
+BEGIN
+	sum
+	mean
+END
+	
+LIST methods_b
+BEGIN
+	mode
+	mean
+	wmean
+	max
+	min
+END
+
+PROGRAM command
+BEGIN
+	put "networkplot "
+	varlist main.varl_t1_t2
+	put ","
+	
+	if main.lab_trt{
+		put " lab("
+		put main.name_trt
+		put ")"
+	}
+
+	if main.no_weight{
+		put " now"
+	}
+	if main.edge_weight{
+		put " edgew( "
+		put main.var_edge
+		put " "
+		if main.edge_sum{
+			put main.edge_sum
+		}
+		put ")"
+	}
+	if main.node_weight{
+		put " nodew( "
+		put main.var_node
+		put " "
+		if main.node_sum{
+			put main.node_sum
+		}
+		put ")"
+	}	
+	if main.edge_color{
+		put " edgecol("
+		if main.single_col_edge{
+			put main.name_col_edge
+		}
+		if main.by_col_edge{
+			put "by "
+			put main.var_col_edge
+			if main.by_method{
+				put " "
+				put main.by_method
+				if main.var_weight_col{
+					put " "
+					put main.var_weight_col
+				}
+			}
+		}
+		put ")"
+	}
+	if main.node_color{
+		put " nodecol("
+		put main.col_node
+		put ")"
+	}
+	
+	if main.by_level{
+		put " bylev("
+		put main.num_lev
+		put ")"
+	}
+	if main.by_col{
+		put " bycol("
+		put main.name_col_by
+		put ")"
+	}		
+	if main.edge_pattern{
+		put " edgepat("
+		put main.pat_edge
+		put ")"
+	}
+	if main.edge_scale{
+		put " edgesc("
+		put main.sc_edge
+		put ")"
+	}
+	if main.node_scale{
+		put " nodesc("
+		put main.sc_node
+		put ")"
+	}	
+	if main.plot_reg{
+		put " plotreg("
+		put main.opt_reg
+		put ")"
+	}
+	if main.aspect{
+		put " asp("
+		put main.asp_opt
+		put ")"
+	}
+	if main.title{
+		put " tit("
+		put main.opt_tit
+		put ")"
+	}
+	
+END

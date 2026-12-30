@@ -1,0 +1,106 @@
+VERSION 9.0
+
+POSITION . . 455 230
+INCLUDE _std_medium
+INCLUDE _ht300
+DEFINE _dlgwd 450
+
+RESET res1, label("Reset")
+OK ok1 ,label ("OK")
+SUBMIT submit1 ,label ("Submit")
+CANCEL cancel1, label ("Cancel")
+COPY copy1, label("Copy")
+HELP hlp1, view("help netfunnel")
+
+DIALOG main, label("Network Graphs - Comparison-Adjusted Funnel Plot v1.2") tabtitle("Main")
+
+BEGIN
+
+	TEXT eff_var 10 5 170 ., label("Variables specifying effect and SE:")
+	VARLIST varl_eff @ _ss @ ., label("Effect, SE")
+	
+	TEXT trt_var 10 _ss 170 ., label("Variables specifying the treatments:")
+	VARLIST varl_t1_t2 @ _ss @ ., label("Treatments: T1, T2")
+	
+	GROUPBOX het_opt 10 95 170 45, label("Heterogeneity Assumption:")	
+
+	RADIO fixed_het 15 115 50 ., label("fixed") first
+	RADIO random_het 80 @ 60 ., label("random") last
+	
+	GROUPBOX plot_opt 190 5 255 135, label("Graph Options:")
+	
+	CHECKBOX noalpha_opt 195 25 150 ., label("No alphabetical order") 
+	CHECKBOX bycomp_opt 330 @ 150 ., label("By comparison")
+	CHECKBOX addpl_opt 195 _ss 120 ., label("Additional plot:") onclickon(main.addpl_pl.enable) onclickoff(main.addpl_pl.disable)
+	EDIT addpl_pl 285 @ 155 ., label("addplot")
+	CHECKBOX scat_opt 195 70 150 ., label("*Scatterplot options:") onclickon(main.scat_val.enable) onclickoff(main.scat_val.disable)
+	EDIT scat_val @ _ss 245 ., label("scatteroptions")
+	TEXT plot_exp @ 115 200 ., label("*All options allowed in scatter command")
+	
+	GROUPBOX axis_opt 10 145 435 75, label("Options for axes:")
+	
+	CHECKBOX xlab_opt 15 165 80 ., label("X-axis labels:") onclickon(main.xlab_val.enable) onclickoff(main.xlab_val.disable)
+	EDIT xlab_val 95 @ 80 ., label("xlabel")	
+	CHECKBOX ylab_opt 15 190 80 ., label("Y-axis labels:") onclickon(main.ylab_val.enable) onclickoff(main.ylab_val.disable)
+	EDIT ylab_val 95 @ 80 ., label("ylabel")
+	
+	CHECKBOX xtit_opt 185 165 100 ., label("X-axis title:") onclickon(main.xtit_val.enable) onclickoff(main.xtit_val.disable)
+	EDIT xtit_val 255 @ 185 ., label("xtitle")	
+	CHECKBOX ytit_opt 185 190 100 ., label("Y-axis title:") onclickon(main.ytit_val.enable) onclickoff(main.ytit_val.disable)
+	EDIT ytit_val 255 @ 185 ., label("ytitle")	
+	
+END
+
+PROGRAM command
+BEGIN
+
+	put "netfunnel "
+	varlist main.varl_eff
+	varlist main.varl_t1_t2
+	put ","
+	
+	if main.fixed_het{
+		put " fixed"
+	}
+	if main.random_het{
+		put " random"
+	}
+	if main.noalpha_opt{
+		put " noalpha"
+	}
+	if main.bycomp_opt{
+		put " bycomp"
+	}
+	if main.addpl_opt{
+		put " add("
+		put main.addpl_pl
+		put ")"
+	}
+	if main.scat_opt{
+		put " scat("
+		put main.scat_val
+		put ")"
+	}
+	if main.xlab_opt{
+		put " xlab("
+		put main.xlab_val
+		put ")"
+	}
+	if main.ylab_opt{
+		put " ylab("
+		put main.ylab_val
+		put ")"
+	}
+	if main.xtit_opt{
+		put " xtit("
+		put main.xtit_val
+		put ")"
+	}
+	if main.ytit_opt{
+		put " ytit("
+		put main.ytit_val
+		put ")"
+	}	
+	
+END
+		
